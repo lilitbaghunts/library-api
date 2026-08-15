@@ -1,16 +1,79 @@
-import { Request, Response } from 'express';
-import { getBooks, addBook } from '../services/book.service';
+import { NextFunction, Request, Response } from 'express';
+import * as BookService from '../services/book.service';
+import { parseId } from '../utils/parseId';
+import { BookParams } from '../types/book';
 
-export function getAllBooks(req: Request, res: Response) {
-    const books = getBooks();
+export async function getAllBooks(
+    req: Request,
+    res: Response,
+    next: NextFunction
+) {
+    try {
+        const books = await BookService.getBooks();
 
-    res.json(books);
+        res.json(books);
+    } catch (error) {
+        next(error);
+    }
 }
 
-export function create(req: Request, res: Response) {
-    const { id, title, author, year, available } = req.body;
+export async function createBook(
+    req: Request,
+    res: Response,
+    next: NextFunction
+) {
+    try {
+        const newBook = await BookService.addBook(req.body);
+        res.status(201).json(newBook);
+    } catch (error) {
+        next(error);
+    }
+}
 
-    const newBook = addBook({ id, title, author, year, available });
+export async function getOneBook(
+    req: Request<BookParams>,
+    res: Response,
+    next: NextFunction
+) {
+    try {
+        const id = parseId(req.params.id);
 
-    res.status(201).json(newBook);
+        const book = await BookService.getBookById(id);
+
+        res.json(book);
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function updateBook(
+    req: Request<BookParams>,
+    res: Response,
+    next: NextFunction
+) {
+    try {
+        const id = parseId(req.params.id);
+
+        const updatedBook = await BookService.updateBook(id, req.body);
+
+        res.json(updatedBook);
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function deleteBook(
+    req: Request<BookParams>,
+    res: Response,
+    next: NextFunction
+) {
+    try {
+        const id = parseId(req.params.id);
+
+        await BookService.deleteBook(id);
+
+        res.status(204).send();
+    } catch (error) {
+        next(error);
+    }
 }

@@ -5,3 +5,7 @@ export interface Book {
     year: number;
     available: boolean;
 }
+
+export type BookParams = {
+    id: string;
+};

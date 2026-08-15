@@ -12,5 +12,7 @@
         "skipLibCheck": true,
 
         "sourceMap": true
-    }
+    },
+    "include": ["src/**/*.ts"],
+    "exclude": ["node_modules", "dist", "tests", "migrations", "*.config.ts"]
 }
